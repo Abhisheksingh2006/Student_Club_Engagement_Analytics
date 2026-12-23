@@ -13,6 +13,7 @@ export default function DashboardPage() {
   const { user, logout } = useAuth();
   const [myClubs, setMyClubs] = useState([]);
   const [myEvents, setMyEvents] = useState([]);
+  const [attendance, setAttendance] = useState({ records: [], summary: null });
   const [clubsError, setClubsError] = useState("");
   const [eventsError, setEventsError] = useState("");
 
@@ -35,8 +36,18 @@ export default function DashboardPage() {
         setEventsError(err.message || "Failed to load your events");
       }
     };
+    const loadAttendance = async () => {
+      if (user?.role !== "student") return;
+      try {
+        const data = await apiRequest(`/attendance/student/${user._id}`);
+        setAttendance({ records: data.attendance || [], summary: data.summary || null });
+      } catch {
+        // attendance history is optional on the dashboard
+      }
+    };
     loadMyClubs();
     loadMyEvents();
+    loadAttendance();
   }, [user]);
 
   return (
@@ -142,6 +153,62 @@ export default function DashboardPage() {
                       </p>
                     </div>
                   </Link>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {user?.role === "student" && (
+          <div className="panel" style={{ marginTop: 20 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
+              <h2 style={{ margin: 0 }}>Attendance history</h2>
+              {attendance.summary && attendance.summary.marked > 0 && (
+                <span style={{ fontSize: 14, color: "#4338ca", fontWeight: 600 }}>
+                  {attendance.summary.percentage}% present ({attendance.summary.present}/{attendance.summary.marked})
+                </span>
+              )}
+            </div>
+            {attendance.records.length === 0 ? (
+              <p className="muted" style={{ marginTop: 12 }}>
+                No attendance recorded yet. Attendance appears here after club managers mark events you attended.
+              </p>
+            ) : (
+              <div style={{ marginTop: 12 }}>
+                {attendance.records.slice(0, 6).map((a) => (
+                  <div
+                    key={a._id}
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      gap: 12,
+                      padding: "10px 0",
+                      borderBottom: "1px solid #f3f4f6",
+                      flexWrap: "wrap",
+                    }}
+                  >
+                    <div>
+                      <strong style={{ fontSize: 14 }}>{a.eventId?.title || "Event"}</strong>
+                      <p className="muted" style={{ margin: "2px 0 0", fontSize: 13 }}>
+                        {a.eventId?.clubId?.name ? `${a.eventId.clubId.name} · ` : ""}
+                        {a.eventId?.date ? new Date(a.eventId.date).toLocaleDateString() : ""}
+                      </p>
+                    </div>
+                    <span
+                      style={{
+                        fontSize: 13,
+                        padding: "3px 10px",
+                        borderRadius: 999,
+                        alignSelf: "center",
+                        background: a.status === "present" ? "#ecfdf5" : "#fef2f2",
+                        color: a.status === "present" ? "#166534" : "#991b1b",
+                        border: `1px solid ${a.status === "present" ? "#bbf7d0" : "#fecaca"}`,
+                        fontWeight: 600,
+                      }}
+                    >
+                      {a.status}
+                    </span>
+                  </div>
                 ))}
               </div>
             )}

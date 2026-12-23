@@ -33,6 +33,13 @@ A MERN-based web platform for managing college clubs, events, attendance, engage
 - Event cancellation auto-cancels outstanding registrations
 - Frontend: events browse page (upcoming/past/search), event detail with register/cancel, create-event page (admin/manager), dashboard "My upcoming events" section
 
+**Feature 4 (completed): Attendance & Feedback**
+- Attendance model (student, event, club, present/absent, markedBy/markedAt) with duplicate prevention (unique student+event)
+- Feedback model (1–5 rating + comment, one entry per student per event)
+- Attendance APIs: mark/bulk-mark (admin/assigned manager, requires active registration), event attendance + summary, student attendance history with percentage
+- Feedback APIs: submit (student, registered participants only, only after event ends), event feedback with average/rating distribution/own-entry flag, my feedback
+- Frontend: manager attendance panel on event detail (present/absent dropdowns + bulk save), feedback form with star rating, feedback list with average/distribution, dashboard attendance history with present %
+
 See the full product requirements in [`docs/PRD`](docs/PRD).
 
 ## Tech stack
@@ -123,9 +130,19 @@ The app runs on `http://localhost:5173` and proxies `/api` requests to the backe
 | POST | `/api/events/:id/register` | Register for event | Student |
 | DELETE | `/api/events/:id/register` | Cancel own registration | Student |
 | GET | `/api/events/:id/registrations` | List event participants | Admin / Assigned Manager |
+
+### Attendance & Feedback
+| Method | Endpoint | Description | Auth |
+|---|---|---|---|
+| POST | `/api/attendance` | Mark attendance (single or bulk, upsert) | Admin / Assigned Manager |
+| GET | `/api/attendance/:eventId` | Event attendance + present/absent summary | Admin / Assigned Manager |
+| GET | `/api/attendance/student/:studentId` | Student attendance history + percentage | Self / Manager / Admin |
+| POST | `/api/feedback` | Submit event rating + comment | Student (registered, post-event) |
+| GET | `/api/feedback/event/:eventId` | Event feedback, average & distribution | Private |
+| GET | `/api/feedback/mine` | Own feedback history | Student |
 | GET | `/api/health` | Health check | Public |
 
 ## Notes
 - Public registration creates `student` accounts by default.
 - In non-production environments, the forgot-password response includes the reset token to allow local testing without email setup.
-- Next planned modules (per PRD): attendance & feedback, analytics & engagement scoring, recommendations, at-risk alerts.
+- Next planned modules (per PRD): analytics & engagement scoring, recommendations, at-risk alerts.

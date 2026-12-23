@@ -1,13 +1,6 @@
 import Event from "../models/Event.js";
 import Registration from "../models/Registration.js";
-import Club from "../models/Club.js";
-
-const canManageClub = async (user, clubId) => {
-  if (user.role === "admin") return true;
-  if (user.role !== "manager") return false;
-  const club = await Club.findById(clubId).select("managerId");
-  return !!club && String(club.managerId) === String(user._id);
-};
+import { canManageClub } from "../utils/clubPermissions.js";
 
 export const createEvent = async (req, res, next) => {
   try {
