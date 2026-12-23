@@ -109,6 +109,9 @@ npm install
 npm run dev
 ```
 
+No `.env` file is required for the frontend — `client/.env.example` documents
+the single optional variable (`VITE_API_URL`, defaults to `/api`).
+
 The app runs on `http://localhost:5173` and proxies `/api` requests to the backend.
 
 ### Environment variables
