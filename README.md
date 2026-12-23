@@ -40,6 +40,16 @@ A MERN-based web platform for managing college clubs, events, attendance, engage
 - Feedback APIs: submit (student, registered participants only, only after event ends), event feedback with average/rating distribution/own-entry flag, my feedback
 - Frontend: manager attendance panel on event detail (present/absent dropdowns + bulk save), feedback form with star rating, feedback list with average/distribution, dashboard attendance history with present %
 
+**Feature 5 (completed): Engagement Analytics & Scoring**
+- Engagement score engine per PRD: `Score = 0.5×AttendanceRate + 0.3×ParticipationFrequency + 0.2×FeedbackActivity` (all normalized 0–100; weights/benchmark configurable via env)
+- Batch computation with 3 queries total (no N+1), cold-start students score 0
+- Analytics APIs (role-scoped: admin = college-wide, manager = own clubs):
+  - `GET /api/analytics/overview` — totals, avg engagement, attendance %, club-wise participation, monthly participation (6 months), top-5 event popularity
+  - `GET /api/analytics/clubs` — members, events, registrations, attendance %, avg rating per club
+  - `GET /api/analytics/students` — paginated student table with engagement + attendance + clubs joined
+  - `GET /api/analytics/engagement` — student's own score/breakdown (self), or list/single with summary for managers/admins
+- Frontend (Recharts): student engagement score ring with weighted component bars; admin/manager analytics dashboard with stat cards, club-wise participation chart, monthly participation chart, event popularity chart, club comparison table
+
 See the full product requirements in [`docs/PRD`](docs/PRD).
 
 ## Tech stack
@@ -140,9 +150,18 @@ The app runs on `http://localhost:5173` and proxies `/api` requests to the backe
 | POST | `/api/feedback` | Submit event rating + comment | Student (registered, post-event) |
 | GET | `/api/feedback/event/:eventId` | Event feedback, average & distribution | Private |
 | GET | `/api/feedback/mine` | Own feedback history | Student |
+
+### Analytics
+| Method | Endpoint | Description | Auth |
+|---|---|---|---|
+| GET | `/api/analytics/overview` | Dashboard overview + participation charts data | Admin / Manager (scoped) |
+| GET | `/api/analytics/clubs` | Per-club engagement & participation stats | Admin / Manager (scoped) |
+| GET | `/api/analytics/students` | Student analytics table (engagement, attendance) | Admin / Manager (scoped) |
+| GET | `/api/analytics/engagement` | Engagement score(s): self for students, list/single for staff | Private (role-scoped) |
 | GET | `/api/health` | Health check | Public |
 
 ## Notes
 - Public registration creates `student` accounts by default.
 - In non-production environments, the forgot-password response includes the reset token to allow local testing without email setup.
-- Next planned modules (per PRD): analytics & engagement scoring, recommendations, at-risk alerts.
+- Next planned modules (per PRD): recommendation engine & at-risk alerts (Phase 7), then testing/deployment/docs (Phase 8).
+- Demo note (local mock API only): logging in with an email starting with `admin` (e.g. `admin@college.edu`) or `manager` (e.g. `manager@college.edu`) gives an admin/manager demo session to view the analytics dashboard; any other email logs in as the student demo user.

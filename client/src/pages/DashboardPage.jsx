@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import { apiRequest } from "../api/client.js";
+import EngagementPanel from "../components/EngagementPanel.jsx";
+import AnalyticsPanel from "../components/AnalyticsPanel.jsx";
 
 const roleLabel = {
   student: "Student",
@@ -98,6 +100,13 @@ export default function DashboardPage() {
             </div>
           </div>
         </div>
+
+        {user?.role === "student" && (
+          <div className="panel" style={{ marginTop: 20 }}>
+            <h2 style={{ marginTop: 0 }}>Engagement score</h2>
+            <EngagementPanel />
+          </div>
+        )}
 
         {user?.role === "student" && (
           <div className="panel" style={{ marginTop: 20 }}>
@@ -217,9 +226,18 @@ export default function DashboardPage() {
 
         {user?.role !== "student" && (
           <div className="panel" style={{ marginTop: 20 }}>
-            <h2 style={{ marginTop: 0 }}>Club management</h2>
-            <p className="muted">Use the clubs area to view and manage clubs.</p>
-            <Link to="/clubs" className="btn" style={{ display: "inline-block", width: "auto" }}>Go to clubs</Link>
+            <h2 style={{ marginTop: 0 }}>Analytics overview</h2>
+            <p className="muted" style={{ marginTop: -4 }}>
+              {user?.role === "admin"
+                ? "College-wide engagement, participation, and event analytics."
+                : "Engagement and participation analytics for your clubs."}
+            </p>
+            <AnalyticsPanel />
+            <div style={{ marginTop: 20 }}>
+              <Link to="/clubs" className="btn" style={{ display: "inline-block", width: "auto" }}>
+                Manage clubs
+              </Link>
+            </div>
           </div>
         )}
       </main>
