@@ -1,0 +1,831 @@
+# PRODUCT REQUIREMENTS DOCUMENT (PRD)
+
+## Student Club Engagement Analytics & Participation Recommendation Manager
+
+**Version:** 1.0
+**Project Type:** Full-Stack Web Application
+**Technology Stack:** MERN (MongoDB, Express.js, React.js, Node.js)
+**Project Deadline:** 26 December 2026
+**Target Platform:** Web Application
+**Target Users:** Students, Club Managers, College Administrators
+
+---
+
+# 1. Product Overview
+
+## 1.1 Product Description
+
+Student Club Engagement Analytics and Participation Recommendation Manager is a centralized web-based platform designed to manage college clubs, student memberships, events, attendance, and participation analytics.
+
+The system helps students discover clubs and events based on their interests and participation history. It also enables club managers to monitor student engagement, manage activities, and identify students with low participation.
+
+The platform provides administrators with college-wide analytics and management capabilities.
+
+## 1.2 Problem Statement
+
+Currently, many colleges manage club memberships, event registrations, and attendance through manual registers, spreadsheets, or disconnected systems.
+
+This creates several problems:
+
+- Students are unaware of clubs and activities matching their interests.
+- Club managers find it difficult to track student participation.
+- There is no centralized system for managing clubs and events.
+- Identifying inactive or low-participation students is difficult.
+- Colleges lack data-driven insights into club engagement.
+- Students do not receive personalized club and event recommendations.
+
+## 1.3 Proposed Solution
+
+Develop a centralized MERN-based web application that:
+
+- Manages all college clubs and their members.
+- Provides event creation and registration facilities.
+- Tracks student attendance and feedback.
+- Calculates student engagement scores.
+- Recommends relevant clubs and events.
+- Identifies students with low participation.
+- Provides analytical dashboards for managers and administrators.
+
+---
+
+# 2. Product Objectives
+
+The primary objectives are:
+
+1. Centralize college club and event management.
+2. Simplify student club discovery and membership.
+3. Automate event registration and attendance tracking.
+4. Measure student engagement using analytical metrics.
+5. Provide personalized club recommendations.
+6. Help managers identify students with declining participation.
+7. Provide administrators with college-wide analytics.
+
+---
+
+# 3. User Roles and Permissions
+
+The application will support three primary user roles.
+
+## 3.1 Student
+
+Students can:
+
+- Register and log in.
+- Manage their profiles.
+- Select interests and preferences.
+- Browse available clubs.
+- View club details and activities.
+- Join and leave clubs.
+- Browse upcoming events.
+- Register for events.
+- View registered events.
+- View attendance history.
+- Submit event feedback and ratings.
+- View personal engagement scores.
+- Receive personalized recommendations.
+
+## 3.2 Club Manager
+
+Club Managers can:
+
+- Log in to their manager dashboard.
+- Manage assigned clubs.
+- Update club information.
+- Create, update, and cancel events.
+- View club members.
+- View event registrations.
+- Mark student attendance.
+- View participation statistics.
+- View student engagement scores.
+- Identify low-participation students.
+- View event feedback and ratings.
+
+## 3.3 Administrator
+
+Administrators have complete system management permissions.
+
+They can:
+
+- Manage student accounts.
+- Create, update, and delete clubs.
+- Assign club managers.
+- Approve or reject club creation requests.
+- Manage all college events.
+- Monitor memberships and attendance.
+- View college-wide analytics.
+- Configure engagement score weights.
+- Monitor inactive clubs and students.
+- Manage system-level settings.
+
+---
+
+# 4. Functional Requirements
+
+## Module 1: Authentication and Authorization
+
+**Description:** Secure authentication and role-based access control.
+
+### Features
+
+- Student registration.
+- Login and logout.
+- Password hashing.
+- JWT-based authentication.
+- Role-based authorization.
+- Protected routes.
+- Password reset.
+- User profile management.
+
+### Business Rules
+
+- Every user must have a unique email address.
+- Passwords must never be stored in plain text.
+- Students cannot access manager or admin routes.
+- Club managers can only manage their assigned clubs.
+- Administrators can access all administrative modules.
+
+### Acceptance Criteria
+
+- Users can register and log in successfully.
+- Invalid credentials must return an appropriate error.
+- Unauthorized users cannot access protected resources.
+- Expired or invalid tokens must be rejected.
+
+---
+
+## Module 2: Club Management
+
+**Description:** Manage college clubs and their memberships.
+
+### Features
+
+- Create clubs.
+- Update club details.
+- View all clubs.
+- Search clubs by name.
+- Filter clubs by category.
+- View club descriptions and activities.
+- Join clubs.
+- Leave clubs.
+- View club members.
+- View club participation statistics.
+
+### Club Information
+
+Each club should contain:
+
+- Club Name
+- Description
+- Category
+- Club Logo
+- Manager ID
+- Tags / Interests
+- Creation Date
+- Status
+
+### Business Rules
+
+- Each club must have an assigned manager.
+- Students cannot join the same club multiple times.
+- Only authorized users can update club information.
+- Inactive clubs should not accept new memberships.
+
+---
+
+## Module 3: Event Management
+
+**Description:** Enable club managers to organize and manage college events.
+
+### Features
+
+- Create events.
+- Update event details.
+- Cancel events.
+- View upcoming events.
+- View past events.
+- Search events.
+- Filter events by club and category.
+- Set registration capacity.
+- Manage event registrations.
+- View registered students.
+
+### Event Information
+
+- Event Title
+- Description
+- Club ID
+- Event Date
+- Start Time
+- End Time
+- Venue
+- Event Category
+- Registration Deadline
+- Maximum Participants
+- Event Status
+
+### Business Rules
+
+- Only authorized managers can create events for their clubs.
+- Students cannot register after the deadline.
+- Registration cannot exceed event capacity.
+- Duplicate event registrations must be prevented.
+- Cancelled events cannot accept registrations.
+
+---
+
+## Module 4: Event Registration
+
+**Description:** Allow students to register for club events.
+
+### Features
+
+- Register for events.
+- Cancel registration.
+- View registered events.
+- View registration status.
+- View event details.
+
+### Registration Status
+
+- Registered
+- Cancelled
+- Attended
+- Absent
+
+### Business Rules
+
+- A student can register only once per event.
+- Students must be logged in.
+- Event capacity must be checked before registration.
+- Registration must be closed after the deadline.
+
+---
+
+## Module 5: Attendance Management
+
+**Description:** Track student participation in club events.
+
+### Features
+
+- Manager attendance dashboard.
+- View registered participants.
+- Mark attendance.
+- Update attendance when authorized.
+- View attendance history.
+- Calculate attendance percentage.
+
+### Attendance Information
+
+- Student ID
+- Event ID
+- Club ID
+- Attendance Status
+- Marked By
+- Attendance Date
+
+### Business Rules
+
+- Only authorized managers can mark attendance.
+- Duplicate attendance records must be prevented.
+- Attendance must be associated with an event registration.
+- Attendance records should be auditable.
+
+---
+
+## Module 6: Feedback and Rating System
+
+**Description:** Collect student feedback after events.
+
+### Features
+
+- Submit event ratings.
+- Submit comments.
+- View feedback.
+- Calculate average event ratings.
+- Analyze feedback activity.
+
+### Rating System
+
+Students can rate events from 1 to 5.
+
+### Business Rules
+
+- Only students registered for an event can submit feedback.
+- Feedback should be accepted only after the event.
+- A student can submit one feedback entry per event.
+- Feedback modification should follow defined permissions.
+
+---
+
+## Module 7: Engagement Analytics
+
+**Description:** Calculate and visualize student participation.
+
+### Engagement Score Formula
+
+Engagement Score:
+
+Score = (0.5 × Attendance Rate) + (0.3 × Participation Frequency) + (0.2 × Feedback Activity)
+
+All input metrics will be normalized between 0 and 100.
+
+Where:
+
+- Attendance Rate = Attended Events / Eligible Registered Events × 100.
+- Participation Frequency = Recent participation normalized against a configurable activity benchmark.
+- Feedback Activity = Feedback participation normalized against eligible events.
+
+### Example
+
+| Metric | Value | Weight |
+|---|---:|---:|
+| Attendance Rate | 80 | 0.5 |
+| Participation Frequency | 60 | 0.3 |
+| Feedback Activity | 100 | 0.2 |
+
+Final Score:
+
+(80 × 0.5) + (60 × 0.3) + (100 × 0.2) = 78
+
+**Final Engagement Score: 78/100**
+
+### Dashboard Metrics
+
+- Total Students
+- Total Clubs
+- Total Events
+- Total Memberships
+- Active Students
+- Average Engagement Score
+- Attendance Percentage
+- Club-wise Participation
+- Monthly Event Participation
+- Event Popularity
+
+---
+
+## Module 8: Recommendation Engine
+
+**Description:** Recommend suitable clubs and events based on student interests and participation patterns.
+
+### Recommendation Types
+
+**A. Content-Based Recommendation**
+
+Compare student interests with club tags.
+
+Example:
+
+Student Interests:
+- Artificial Intelligence
+- Coding
+- Robotics
+
+Recommended Clubs:
+- AI/ML Club
+- Coding Club
+- Robotics Club
+
+Use cosine similarity to calculate interest matching.
+
+**B. Collaborative Recommendation**
+
+Recommend clubs based on clubs joined by students with similar interests or membership patterns.
+
+Example:
+
+Student A and Student B have similar club memberships.
+
+If Student B joins a new club that Student A has not joined, that club can be considered for Student A's recommendations.
+
+**C. Hybrid Recommendation**
+
+Combine content-based and collaborative scores.
+
+Final Recommendation Score:
+
+Rank = α × Content Score + (1 − α) × Collaborative Score
+
+Where:
+
+- α = Configurable weighting factor.
+- Content Score = Interest similarity.
+- Collaborative Score = Similar-user preference score.
+
+### Cold Start Handling
+
+For students without participation history:
+
+- Use selected interests.
+- Recommend matching clubs.
+- Use popular clubs as fallback recommendations.
+
+### Business Rules
+
+- Do not recommend clubs already joined by the student.
+- Do not recommend inactive clubs.
+- Rank recommendations by relevance.
+- Display the reason behind recommendations where possible.
+
+---
+
+## Module 9: At-Risk Student Identification
+
+**Description:** Identify students who show low participation.
+
+### Conditions
+
+A student may be flagged when:
+
+- Engagement score falls below a configurable threshold.
+- No event attendance is recorded in the last 30 days.
+
+### Features
+
+- At-risk student list.
+- Student engagement history.
+- Last attendance date.
+- Engagement score.
+- Manager notifications within the dashboard.
+
+The system should provide alerts to the relevant Club Manager.
+
+---
+
+# 5. System Architecture
+
+## 5.1 Technology Stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | React.js |
+| Styling | Tailwind CSS |
+| Backend | Node.js |
+| API Framework | Express.js |
+| Database | MongoDB |
+| ODM | Mongoose |
+| Authentication | JWT |
+| Password Security | bcrypt |
+| Charts | Recharts |
+| API Testing | Postman |
+| Version Control | Git and GitHub |
+| Deployment | Vercel and Render |
+
+## 5.2 Architecture Flow
+
+User → React Frontend → Express REST APIs → Node.js Business Logic → MongoDB Database.
+
+The backend will contain separate modules for authentication, clubs, events, attendance, analytics, and recommendations.
+
+---
+
+# 6. Database Design
+
+The system will use the following MongoDB collections.
+
+| Collection | Purpose |
+|---|---|
+| Users | Store student, manager and admin details |
+| Clubs | Store club information |
+| Memberships | Store student-club relationships |
+| Events | Store event details |
+| Registrations | Store event registrations |
+| Attendances | Store attendance records |
+| Feedbacks | Store student feedback |
+| Notifications | Store system notifications |
+
+### 6.1 User Schema
+
+- _id
+- name
+- email
+- password
+- role
+- branch
+- semester
+- interests
+- profileImage
+- isActive
+- createdAt
+
+### 6.2 Club Schema
+
+- _id
+- name
+- description
+- category
+- tags
+- logo
+- managerId
+- status
+- createdAt
+
+### 6.3 Membership Schema
+
+- _id
+- studentId
+- clubId
+- joinedAt
+- status
+
+### 6.4 Event Schema
+
+- _id
+- title
+- description
+- clubId
+- date
+- venue
+- capacity
+- registrationDeadline
+- status
+- createdAt
+
+### 6.5 Registration Schema
+
+- _id
+- studentId
+- eventId
+- status
+- registeredAt
+
+### 6.6 Attendance Schema
+
+- _id
+- studentId
+- eventId
+- clubId
+- status
+- markedBy
+- markedAt
+
+### 6.7 Feedback Schema
+
+- _id
+- studentId
+- eventId
+- rating
+- comment
+- createdAt
+
+---
+
+# 7. API Requirements
+
+All APIs will use REST architecture and JSON responses.
+
+## Authentication APIs
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | /api/auth/register | Register user |
+| POST | /api/auth/login | User login |
+| POST | /api/auth/logout | Logout |
+| GET | /api/auth/me | Get current user |
+| PATCH | /api/users/profile | Update profile |
+
+## Club APIs
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | /api/clubs | Create club |
+| GET | /api/clubs | Get all clubs |
+| GET | /api/clubs/:id | Get club details |
+| PATCH | /api/clubs/:id | Update club |
+| DELETE | /api/clubs/:id | Delete/deactivate club |
+| POST | /api/clubs/:id/join | Join club |
+| DELETE | /api/clubs/:id/leave | Leave club |
+
+## Event APIs
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | /api/events | Create event |
+| GET | /api/events | Get events |
+| GET | /api/events/:id | Get event details |
+| PATCH | /api/events/:id | Update event |
+| DELETE | /api/events/:id | Cancel event |
+| POST | /api/events/:id/register | Register for event |
+| GET | /api/events/:id/registrations | Get participants |
+
+## Attendance APIs
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | /api/attendance | Mark attendance |
+| GET | /api/attendance/:eventId | Get event attendance |
+| GET | /api/attendance/student/:studentId | Get student attendance |
+
+## Analytics APIs
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | /api/analytics/overview | Dashboard overview |
+| GET | /api/analytics/clubs | Club analytics |
+| GET | /api/analytics/students | Student analytics |
+| GET | /api/analytics/engagement | Engagement scores |
+| GET | /api/analytics/at-risk | At-risk students |
+
+## Recommendation APIs
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | /api/recommendations/clubs | Recommend clubs |
+| GET | /api/recommendations/events | Recommend events |
+
+---
+
+# 8. User Interface Requirements
+
+## Student Dashboard
+
+The student dashboard should contain:
+
+- Welcome section.
+- Personal engagement score.
+- Joined clubs.
+- Upcoming events.
+- Recommended clubs.
+- Recommended events.
+- Attendance history.
+- Recent notifications.
+
+## Club Manager Dashboard
+
+The manager dashboard should contain:
+
+- Managed clubs.
+- Total members.
+- Upcoming events.
+- Event registrations.
+- Attendance statistics.
+- Engagement overview.
+- At-risk students.
+- Feedback analysis.
+
+## Admin Dashboard
+
+The admin dashboard should contain:
+
+- Total students.
+- Total clubs.
+- Total managers.
+- Total events.
+- Total memberships.
+- Overall engagement score.
+- Club comparison charts.
+- Monthly participation trends.
+- Club and user management.
+
+---
+
+# 9. Non-Functional Requirements
+
+## Performance
+
+- Dashboard APIs should respond efficiently.
+- Frequently accessed data should be optimized.
+- Use pagination for large datasets.
+- Avoid unnecessary database queries.
+
+Proposed target: Common dashboard requests should complete within 3 seconds under the expected test load.
+
+## Security
+
+- Hash passwords using bcrypt.
+- Use JWT-based authentication.
+- Implement role-based authorization.
+- Validate and sanitize user inputs.
+- Protect against unauthorized API access.
+- Use HTTPS in production.
+- Apply rate limiting to sensitive endpoints.
+- Never expose passwords or sensitive tokens in API responses.
+
+## Reliability
+
+- Prevent duplicate registrations.
+- Prevent duplicate attendance records.
+- Validate all database references.
+- Handle server and database errors properly.
+- Maintain accurate attendance and engagement calculations.
+
+## Scalability
+
+- Use modular backend architecture.
+- Implement database indexes.
+- Support pagination and filtering.
+- Keep recommendation logic separate from controllers.
+
+---
+
+# 10. Testing Requirements
+
+The application will be tested using Postman and frontend integration testing.
+
+| Test ID | Test Case | Expected Result |
+|---|---|---|
+| TC01 | Login with wrong password | Access denied |
+| TC02 | Student creates a club | Access denied |
+| TC03 | Manager creates an event | Event created |
+| TC04 | Student joins a club twice | Duplicate prevented |
+| TC05 | Student registers twice for event | Duplicate prevented |
+| TC06 | Manager marks attendance | Attendance saved |
+| TC07 | Attendance marked twice | Duplicate prevented |
+| TC08 | Student opens manager dashboard | Access denied |
+| TC09 | New student opens recommendations | Interest-based suggestions |
+| TC10 | Manager views at-risk students | Relevant alerts displayed |
+
+## Evaluation Metrics
+
+Proposed targets:
+
+- Recommendation Precision@5 ≥ 0.70.
+- Recommendation Recall@5 ≥ 0.50.
+- Common page/API load time under 3 seconds.
+- Zero duplicate attendance records.
+- Correct role-based access enforcement.
+
+Recommendation metrics should be measured using a suitable test dataset; they must not be claimed as achieved without evaluation.
+
+---
+
+# 11. Project Scope
+
+## In Scope (Version 1)
+
+- Authentication and role management.
+- Club management.
+- Student memberships.
+- Event management.
+- Event registrations.
+- Attendance tracking.
+- Feedback and ratings.
+- Engagement score calculation.
+- Analytics dashboards.
+- Basic personalized recommendations.
+- At-risk student identification.
+
+## Out of Scope (Future Versions)
+
+- QR-code-based attendance.
+- Mobile application.
+- Predictive student drop-off model.
+- Sentiment analysis of feedback.
+- Email and WhatsApp reminders.
+- Multi-college deployment.
+- Advanced machine learning recommendation models.
+
+---
+
+# 12. Development Roadmap
+
+| Phase | Deliverables |
+|---|---|
+| Phase 1 | Project setup and database design |
+| Phase 2 | Authentication and authorization |
+| Phase 3 | Club management and memberships |
+| Phase 4 | Event management and registrations |
+| Phase 5 | Attendance and feedback |
+| Phase 6 | Analytics and engagement scoring |
+| Phase 7 | Recommendation engine and alerts |
+| Phase 8 | Testing, deployment and documentation |
+
+---
+
+# 13. Success Criteria
+
+The project will be considered successfully implemented when:
+
+1. All three user roles can access their respective dashboards.
+2. Students can join clubs and register for events.
+3. Managers can create events and manage attendance.
+4. The system prevents duplicate registrations and attendance.
+5. Student engagement scores are calculated correctly.
+6. Personalized club recommendations are displayed.
+7. Managers can identify low-participation students.
+8. Administrators can monitor college-wide engagement.
+9. Core features work correctly in the deployed application.
+
+---
+
+# 14. Future Enhancements
+
+- QR-code-based attendance verification.
+- AI-powered event recommendations.
+- Predictive analytics for student participation.
+- Sentiment analysis of event feedback.
+- Automated event reminders.
+- Mobile application.
+- Multi-college support.
+
+---
+
+# 15. Conclusion
+
+Student Club Engagement Analytics and Participation Recommendation Manager aims to transform traditional college club management into a centralized, analytics-driven system.
+
+By combining club management, event registration, attendance tracking, engagement analytics, and personalized recommendations, the platform will improve student participation and help college administrators make better decisions.
+
+The MERN stack will provide a modular, maintainable, and scalable foundation for the application.
+
+**End of Product Requirements Document.**
