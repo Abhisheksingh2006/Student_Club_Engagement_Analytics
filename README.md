@@ -50,6 +50,16 @@ A MERN-based web platform for managing college clubs, events, attendance, engage
   - `GET /api/analytics/engagement` — student's own score/breakdown (self), or list/single with summary for managers/admins
 - Frontend (Recharts): student engagement score ring with weighted component bars; admin/manager analytics dashboard with stat cards, club-wise participation chart, monthly participation chart, event popularity chart, club comparison table
 
+**Feature 6 (completed): Recommendation Engine & At-Risk Alerts**
+- Recommendation engine (PRD Module 8):
+  - Content-based score: cosine similarity between student interests and club tags
+  - Collaborative score: average Jaccard similarity between the student's memberships and the club's members' memberships
+  - Hybrid ranking: `λ × content + (1-λ) × collaborative` (λ configurable via `RECOMMENDATION_LAMBDA`, default 0.7)
+  - Event recommendations: hybrid of club-tag interest match + normalized popularity
+  - Rules enforced: never recommend joined clubs / registered events, never inactive clubs, popularity fallback for cold start, human-readable reason per recommendation
+- At-risk identification (PRD Module 9): students flagged when engagement < `AT_RISK_ENGAGEMENT_THRESHOLD` (default 50) OR no attendance in `AT_RISK_INACTIVE_DAYS` (default 30); manager-scoped to their clubs; returns score, last attendance, clubs joined, and reasons
+- Frontend: student "Recommended for you" panel (clubs + events with match % and reasons); admin/manager "At-risk students" panel with reason badges
+
 See the full product requirements in [`docs/PRD`](docs/PRD).
 
 ## Tech stack
@@ -158,10 +168,17 @@ The app runs on `http://localhost:5173` and proxies `/api` requests to the backe
 | GET | `/api/analytics/clubs` | Per-club engagement & participation stats | Admin / Manager (scoped) |
 | GET | `/api/analytics/students` | Student analytics table (engagement, attendance) | Admin / Manager (scoped) |
 | GET | `/api/analytics/engagement` | Engagement score(s): self for students, list/single for staff | Private (role-scoped) |
+| GET | `/api/analytics/at-risk` | At-risk students with reasons + last attendance | Admin / Manager (scoped) |
+
+### Recommendations
+| Method | Endpoint | Description | Auth |
+|---|---|---|---|
+| GET | `/api/recommendations/clubs` | Hybrid club recommendations with scores + reasons | Student |
+| GET | `/api/recommendations/events` | Hybrid event recommendations with scores + reasons | Student |
 | GET | `/api/health` | Health check | Public |
 
 ## Notes
 - Public registration creates `student` accounts by default.
 - In non-production environments, the forgot-password response includes the reset token to allow local testing without email setup.
-- Next planned modules (per PRD): recommendation engine & at-risk alerts (Phase 7), then testing/deployment/docs (Phase 8).
+- Next: Phase 8 — testing (Postman test cases from PRD §10), deployment (Vercel + Render), and documentation polish.
 - Demo note (local mock API only): logging in with an email starting with `admin` (e.g. `admin@college.edu`) or `manager` (e.g. `manager@college.edu`) gives an admin/manager demo session to view the analytics dashboard; any other email logs in as the student demo user.

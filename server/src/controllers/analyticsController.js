@@ -351,6 +351,96 @@ export const getStudentAnalytics = async (req, res, next) => {
   }
 };
 
+/**
+ * At-risk student identification (PRD Module 9).
+ * A student is flagged when:
+ *  - engagement score is below AT_RISK_ENGAGEMENT_THRESHOLD (default 50), OR
+ *  - no event attendance has been recorded in the last AT_RISK_INACTIVE_DAYS (default 30) days.
+ * Managers only see students who are members of their clubs.
+ */
+export const getAtRiskStudents = async (req, res, next) => {
+  try {
+    const threshold = Number(process.env.AT_RISK_ENGAGEMENT_THRESHOLD) || 50;
+    const inactiveDays = Number(process.env.AT_RISK_INACTIVE_DAYS) || 30;
+    const cutoff = new Date(Date.now() - inactiveDays * 24 * 60 * 60 * 1000);
+
+    const clubIds = await getScopedClubIds(req.user);
+    const filter = { role: "student" };
+    if (clubIds) {
+      const memberIds = await Membership.distinct("studentId", {
+        clubId: { $in: clubIds },
+        status: "active",
+      });
+      filter._id = { $in: memberIds };
+    }
+
+    const students = await User.find(filter).select(
+      "name email branch semester isActive"
+    );
+    const ids = students.map((s) => s._id);
+
+    const [engagementMap, lastAttAgg, memberAgg] = await Promise.all([
+      computeEngagementForStudents(ids),
+      Attendance.aggregate([
+        { $match: { studentId: { $in: ids } } },
+        { $group: { _id: "$studentId", last: { $max: "$markedAt" } } },
+      ]),
+      Membership.aggregate([
+        { $match: { studentId: { $in: ids }, status: "active" } },
+        { $group: { _id: "$studentId", count: { $sum: 1 } } },
+      ]),
+    ]);
+
+    const lastMap = new Map(lastAttAgg.map((a) => [String(a._id), a.last]));
+    const memberMap = new Map(memberAgg.map((m) => [String(m._id), m.count]));
+
+    const atRisk = [];
+    for (const s of students) {
+      const key = String(s._id);
+      const engagement = engagementMap.get(key) || { score: 0 };
+      const lastAttendanceAt = lastMap.get(key) || null;
+      const clubsJoined = memberMap.get(key) || 0;
+
+      const reasons = [];
+      if (engagement.score < threshold) {
+        reasons.push(`Engagement score ${engagement.score} is below threshold ${threshold}`);
+      }
+      if (!lastAttendanceAt || new Date(lastAttendanceAt) < cutoff) {
+        reasons.push(`No event attendance in the last ${inactiveDays} days`);
+      }
+
+      if (reasons.length > 0) {
+        atRisk.push({
+          studentId: s._id,
+          name: s.name,
+          email: s.email,
+          branch: s.branch,
+          semester: s.semester,
+          engagementScore: engagement.score,
+          engagement,
+          lastAttendanceAt,
+          clubsJoined,
+          reasons,
+        });
+      }
+    }
+
+    atRisk.sort((a, b) => a.engagementScore - b.engagementScore);
+
+    return res.status(200).json({
+      atRisk,
+      summary: {
+        total: atRisk.length,
+        studentsEvaluated: students.length,
+        threshold,
+        inactiveDays,
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const getEngagement = async (req, res, next) => {
   try {
     const user = req.user;

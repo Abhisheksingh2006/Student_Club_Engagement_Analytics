@@ -4,6 +4,8 @@ import { useAuth } from "../context/AuthContext.jsx";
 import { apiRequest } from "../api/client.js";
 import EngagementPanel from "../components/EngagementPanel.jsx";
 import AnalyticsPanel from "../components/AnalyticsPanel.jsx";
+import RecommendationsPanel from "../components/RecommendationsPanel.jsx";
+import AtRiskPanel from "../components/AtRiskPanel.jsx";
 
 const roleLabel = {
   student: "Student",
@@ -105,6 +107,18 @@ export default function DashboardPage() {
           <div className="panel" style={{ marginTop: 20 }}>
             <h2 style={{ marginTop: 0 }}>Engagement score</h2>
             <EngagementPanel />
+          </div>
+        )}
+
+        {user?.role === "student" && (
+          <div className="panel" style={{ marginTop: 20 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
+              <h2 style={{ margin: 0 }}>Recommended for you</h2>
+              <Link to="/clubs">Browse all clubs</Link>
+            </div>
+            <div style={{ marginTop: 12 }}>
+              <RecommendationsPanel />
+            </div>
           </div>
         )}
 
@@ -238,6 +252,13 @@ export default function DashboardPage() {
                 Manage clubs
               </Link>
             </div>
+          </div>
+        )}
+
+        {user?.role !== "student" && (
+          <div className="panel" style={{ marginTop: 20 }}>
+            <h2 style={{ marginTop: 0 }}>At-risk students</h2>
+            <AtRiskPanel />
           </div>
         )}
       </main>

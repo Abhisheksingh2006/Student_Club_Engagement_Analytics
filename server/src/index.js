@@ -12,6 +12,7 @@ import eventRoutes from "./routes/eventRoutes.js";
 import attendanceRoutes from "./routes/attendanceRoutes.js";
 import feedbackRoutes from "./routes/feedbackRoutes.js";
 import analyticsRoutes from "./routes/analyticsRoutes.js";
+import recommendationRoutes from "./routes/recommendationRoutes.js";
 import { notFound, errorHandler } from "./middleware/errorMiddleware.js";
 
 dotenv.config();
@@ -40,6 +41,7 @@ app.use("/api/events", eventRoutes);
 app.use("/api/attendance", attendanceRoutes);
 app.use("/api/feedback", feedbackRoutes);
 app.use("/api/analytics", analyticsRoutes);
+app.use("/api/recommendations", recommendationRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
