@@ -1,4 +1,7 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
+import { apiRequest } from "../api/client.js";
 
 const roleLabel = {
   student: "Student",
@@ -8,12 +11,29 @@ const roleLabel = {
 
 export default function DashboardPage() {
   const { user, logout } = useAuth();
+  const [myClubs, setMyClubs] = useState([]);
+  const [clubsError, setClubsError] = useState("");
+
+  useEffect(() => {
+    const loadMyClubs = async () => {
+      if (user?.role !== "student") return;
+      try {
+        const data = await apiRequest("/clubs/mine");
+        setMyClubs(data.clubs || []);
+      } catch (err) {
+        setClubsError(err.message || "Failed to load your clubs");
+      }
+    };
+    loadMyClubs();
+  }, [user]);
 
   return (
     <div>
       <header className="nav">
         <div className="brand">Student Club Engagement</div>
         <div className="nav-right">
+          <Link to="/clubs">Clubs</Link>
+          {user?.role === "admin" && <Link to="/clubs/new">Create club</Link>}
           <span className="muted" style={{ margin: 0 }}>
             {user?.name} ({roleLabel[user?.role] || user?.role})
           </span>
@@ -27,8 +47,8 @@ export default function DashboardPage() {
         <div className="panel">
           <h1 style={{ marginTop: 0 }}>Welcome, {user?.name?.split(" ")[0] || "there"}!</h1>
           <p className="muted">
-            Your account is set up. Club discovery, events, attendance, analytics, and
-            recommendations will appear here as the next modules are built.
+            Manage your club memberships and discover new communities. More modules (events, attendance, analytics)
+            are coming next.
           </p>
 
           <div className="grid">
@@ -54,6 +74,40 @@ export default function DashboardPage() {
             </div>
           </div>
         </div>
+
+        {user?.role === "student" && (
+          <div className="panel" style={{ marginTop: 20 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
+              <h2 style={{ margin: 0 }}>My clubs</h2>
+              <Link to="/clubs">Browse all clubs</Link>
+            </div>
+            {clubsError && <div className="error" style={{ marginTop: 12 }}>{clubsError}</div>}
+            {myClubs.length === 0 ? (
+              <p className="muted" style={{ marginTop: 12 }}>
+                You haven't joined any clubs yet. <Link to="/clubs">Explore clubs</Link>.
+              </p>
+            ) : (
+              <div className="grid" style={{ marginTop: 16 }}>
+                {myClubs.map((m) => (
+                  <Link key={m.membershipId} to={`/clubs/${m.club?._id}`} style={{ textDecoration: "none", color: "inherit" }}>
+                    <div className="stat">
+                      <p className="stat-value" style={{ marginBottom: 4 }}>{m.club?.name}</p>
+                      <p className="stat-label" style={{ margin: 0 }}>{m.club?.category}</p>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {user?.role !== "student" && (
+          <div className="panel" style={{ marginTop: 20 }}>
+            <h2 style={{ marginTop: 0 }}>Club management</h2>
+            <p className="muted">Use the clubs area to view and manage clubs.</p>
+            <Link to="/clubs" className="btn" style={{ display: "inline-block", width: "auto" }}>Go to clubs</Link>
+          </div>
+        )}
       </main>
     </div>
   );
