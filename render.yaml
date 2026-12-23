@@ -1,0 +1,32 @@
+# Render deployment blueprint (PRD Phase 8 — deployment on Render + Vercel).
+#
+# The frontend is deployed separately on Vercel (see client/vercel.json), which
+# proxies /api/* to this service, so the client keeps using the relative "/api"
+# base URL and no CORS preflight is needed in production.
+#
+# Setup steps are documented in README.md → "Deployment".
+services:
+  - type: web
+    name: student-club-api
+    runtime: node
+    rootDir: server
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # MongoDB Atlas connection string — create a free cluster and paste it
+      # in the Render dashboard (kept out of the repo on purpose).
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      # Must match the Vercel frontend URL (used for CORS if accessed directly).
+      - key: CLIENT_URL
+        value: https://student-club-client.vercel.app
+      # Optional tuning (defaults shown in server/.env.example):
+      # ENGAGEMENT_ATTENDANCE_WEIGHT, ENGAGEMENT_PARTICIPATION_WEIGHT,
+      # ENGAGEMENT_FEEDBACK_WEIGHT, ENGAGEMENT_PARTICIPATION_BENCHMARK,
+      # RECOMMENDATION_LAMBDA, AT_RISK_ENGAGEMENT_THRESHOLD, AT_RISK_INACTIVE_DAYS

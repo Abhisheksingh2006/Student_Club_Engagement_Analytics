@@ -1,4 +1,4 @@
-﻿{
+{
   "name": "student-club-engagement-server",
   "version": "1.0.0",
   "description": "Backend API for Student Club Engagement Analytics & Participation Recommendation Manager",
@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "dev": "node --watch src/index.js",
-    "start": "node src/index.js"
+    "start": "node src/index.js",
+    "test": "node --test tests/"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
@@ -17,5 +18,9 @@
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.10.1",
     "morgan": "^1.10.0"
+  },
+  "devDependencies": {
+    "mongodb-memory-server": "^12.1.0",
+    "supertest": "^7.3.2"
   }
 }

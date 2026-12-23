@@ -60,6 +60,12 @@ A MERN-based web platform for managing college clubs, events, attendance, engage
 - At-risk identification (PRD Module 9): students flagged when engagement < `AT_RISK_ENGAGEMENT_THRESHOLD` (default 50) OR no attendance in `AT_RISK_INACTIVE_DAYS` (default 30); manager-scoped to their clubs; returns score, last attendance, clubs joined, and reasons
 - Frontend: student "Recommended for you" panel (clubs + events with match % and reasons); admin/manager "At-risk students" panel with reason badges
 
+**Feature 7 (completed): Testing, Deployment & Documentation (Phase 8)**
+- Automated integration test suite (`server/tests/api.test.js`, Node test runner + Supertest + in-memory MongoDB) covering every PRD §10 test case TC01–TC10 — 10/10 passing
+- Server refactored into `src/app.js` (Express app export) + `src/index.js` (boot) so tests can import the app without starting a listener
+- Deployment configs: `client/vercel.json` (Vercel SPA + `/api` proxy to Render) and `render.yaml` (Render web service blueprint with health check and env vars)
+- Documentation polish: testing and deployment guides below, complete API reference, env-tuning reference in `server/.env.example`
+
 See the full product requirements in [`docs/PRD`](docs/PRD).
 
 ## Tech stack
@@ -104,6 +110,56 @@ npm run dev
 ```
 
 The app runs on `http://localhost:5173` and proxies `/api` requests to the backend.
+
+## Testing
+
+The backend ships with an automated integration suite that runs the PRD §10
+test cases against the real Express app and an in-memory MongoDB
+(`mongodb-memory-server`) — no local MongoDB install required:
+
+```bash
+cd server
+npm install
+npm test
+```
+
+| Test ID | Test case | Covered by |
+|---|---|---|
+| TC01 | Login with wrong password → access denied | `TC01: login with wrong password is denied` |
+| TC02 | Student creates a club → access denied | `TC02: student cannot create a club` |
+| TC03 | Manager creates an event → event created | `TC03: manager creates an event for their club` |
+| TC04 | Student joins a club twice → duplicate prevented | `TC04: joining the same club twice is prevented` |
+| TC05 | Student registers twice for event → duplicate prevented | `TC05: registering twice for the same event is prevented` |
+| TC06 | Manager marks attendance → attendance saved | `TC06: manager marks attendance for a registered student` |
+| TC07 | Attendance marked twice → duplicate prevented | `TC07: marking attendance twice does not create duplicates` |
+| TC08 | Student opens manager dashboard → access denied | `TC08: student cannot access staff-only dashboards` |
+| TC09 | New student opens recommendations → interest-based suggestions | `TC09: new student gets interest-based recommendations` |
+| TC10 | Manager views at-risk students → relevant alerts displayed | `TC10: manager sees at-risk students for their clubs` |
+
+**Evaluation metrics (honest status):** duplicate-prevention and role-based
+access enforcement are verified by the suite (zero duplicate attendance
+records, correct 401/403 enforcement). Recommendation Precision@5 / Recall@5
+require a labelled test dataset and are therefore *not* claimed as achieved —
+they remain open measurements per PRD §10.
+
+## Deployment
+
+The PRD targets **Vercel (frontend) + Render (backend)**:
+
+### 1) Backend on Render
+1. Create a free [MongoDB Atlas](https://www.mongodb.com/atlas) cluster and copy the connection string.
+2. Fork/push this repo to GitHub, then in Render: **New → Blueprint** and select the repo — `render.yaml` provisions the `student-club-api` service (Node, `server/` root, health check `/api/health`).
+3. Set the `MONGODB_URI` environment variable (marked `sync: false`) to your Atlas string; `JWT_SECRET` is auto-generated.
+4. Note the service URL, e.g. `https://student-club-api.onrender.com`.
+
+### 2) Frontend on Vercel
+1. In Vercel: **New Project** → import the repo → set **Root Directory** to `client` (framework: Vite, build `npm run build`, output `dist`).
+2. `client/vercel.json` already proxies `/api/*` to `https://student-club-api.onrender.com` and rewrites all other routes to `index.html` (SPA). If your Render service name differs, update the destination URL in that file.
+3. Deploy — the app talks to the API through the same-origin `/api` proxy, so no CORS configuration is needed.
+
+### 3) Verify
+- `https://<your-api>.onrender.com/api/health` → `{"status":"ok"}`
+- Register a student, then create manager/admin accounts directly in Atlas (public registration only creates students) to view the staff dashboards.
 
 ## API (implemented)
 
@@ -180,5 +236,5 @@ The app runs on `http://localhost:5173` and proxies `/api` requests to the backe
 ## Notes
 - Public registration creates `student` accounts by default.
 - In non-production environments, the forgot-password response includes the reset token to allow local testing without email setup.
-- Next: Phase 8 — testing (Postman test cases from PRD §10), deployment (Vercel + Render), and documentation polish.
+- All PRD phases (1–8) are implemented: setup/auth, clubs, events, attendance/feedback, analytics, recommendations/at-risk, and testing/deployment/docs.
 - Demo note (local mock API only): logging in with an email starting with `admin` (e.g. `admin@college.edu`) or `manager` (e.g. `manager@college.edu`) gives an admin/manager demo session to view the analytics dashboard; any other email logs in as the student demo user.
