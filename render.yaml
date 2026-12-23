@@ -19,7 +19,8 @@ services:
         value: production
       # MongoDB Atlas connection string — create a free cluster and paste it
       # in the Render dashboard (kept out of the repo on purpose).
-      - key: MONGODB_URI
+      # NOTE: the server reads MONGO_URI (see server/src/config/db.js).
+      - key: MONGO_URI
         sync: false
       - key: JWT_SECRET
         generateValue: true
