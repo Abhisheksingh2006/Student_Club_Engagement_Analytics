@@ -6,6 +6,9 @@ import DashboardPage from "./pages/DashboardPage.jsx";
 import ClubsPage from "./pages/ClubsPage.jsx";
 import ClubDetailPage from "./pages/ClubDetailPage.jsx";
 import CreateClubPage from "./pages/CreateClubPage.jsx";
+import EventsPage from "./pages/EventsPage.jsx";
+import EventDetailPage from "./pages/EventDetailPage.jsx";
+import CreateEventPage from "./pages/CreateEventPage.jsx";
 import { useAuth } from "./context/AuthContext.jsx";
 
 function PublicOnly({ children }) {
@@ -64,6 +67,30 @@ export default function App() {
         element={
           <ProtectedRoute>
             <ClubDetailPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/events"
+        element={
+          <ProtectedRoute>
+            <EventsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/events/new"
+        element={
+          <ProtectedRoute roles={["admin", "manager"]}>
+            <CreateEventPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/events/:id"
+        element={
+          <ProtectedRoute>
+            <EventDetailPage />
           </ProtectedRoute>
         }
       />

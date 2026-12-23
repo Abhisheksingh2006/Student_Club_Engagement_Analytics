@@ -25,6 +25,14 @@ A MERN-based web platform for managing college clubs, events, attendance, engage
 - Basic admin user-management endpoints (list users, update role/status) to support manager assignment
 - Frontend: clubs browse/search page, club detail with join/leave, admin create-club page, dashboard "My clubs" section
 
+**Feature 3 (completed): Event Management & Registrations**
+- Event model (title, description, club, date/time, venue, category, deadline, capacity, status)
+- Registration model with duplicate-registration prevention (unique student+event)
+- Event APIs: create (admin/assigned manager), list (search/club/status/upcoming/past/pagination), details, update, cancel
+- Registration APIs: register (deadline + capacity + cancelled-event checks), cancel, list event participants (manager/admin), "my registrations" for students
+- Event cancellation auto-cancels outstanding registrations
+- Frontend: events browse page (upcoming/past/search), event detail with register/cancel, create-event page (admin/manager), dashboard "My upcoming events" section
+
 See the full product requirements in [`docs/PRD`](docs/PRD).
 
 ## Tech stack
@@ -102,9 +110,22 @@ The app runs on `http://localhost:5173` and proxies `/api` requests to the backe
 | POST | `/api/clubs/:id/join` | Join a club | Student |
 | DELETE | `/api/clubs/:id/leave` | Leave a club | Student |
 | GET | `/api/clubs/:id/members` | List club members | Admin / Assigned Manager |
+
+### Events
+| Method | Endpoint | Description | Auth |
+|---|---|---|---|
+| POST | `/api/events` | Create event (for owned club) | Admin / Assigned Manager |
+| GET | `/api/events` | List events (search/club/status/upcoming/past/pagination) | Private |
+| GET | `/api/events/mine` | Logged-in student's registrations | Student |
+| GET | `/api/events/:id` | Get event details + registration status | Private |
+| PATCH | `/api/events/:id` | Update event | Admin / Assigned Manager |
+| DELETE | `/api/events/:id` | Cancel event (and its registrations) | Admin / Assigned Manager |
+| POST | `/api/events/:id/register` | Register for event | Student |
+| DELETE | `/api/events/:id/register` | Cancel own registration | Student |
+| GET | `/api/events/:id/registrations` | List event participants | Admin / Assigned Manager |
 | GET | `/api/health` | Health check | Public |
 
 ## Notes
 - Public registration creates `student` accounts by default.
 - In non-production environments, the forgot-password response includes the reset token to allow local testing without email setup.
-- Next planned modules (per PRD): event management & registrations, attendance & feedback, analytics, recommendations, at-risk alerts.
+- Next planned modules (per PRD): attendance & feedback, analytics & engagement scoring, recommendations, at-risk alerts.

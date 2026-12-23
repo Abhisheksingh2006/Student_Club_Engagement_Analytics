@@ -12,7 +12,9 @@ const roleLabel = {
 export default function DashboardPage() {
   const { user, logout } = useAuth();
   const [myClubs, setMyClubs] = useState([]);
+  const [myEvents, setMyEvents] = useState([]);
   const [clubsError, setClubsError] = useState("");
+  const [eventsError, setEventsError] = useState("");
 
   useEffect(() => {
     const loadMyClubs = async () => {
@@ -24,7 +26,17 @@ export default function DashboardPage() {
         setClubsError(err.message || "Failed to load your clubs");
       }
     };
+    const loadMyEvents = async () => {
+      if (user?.role !== "student") return;
+      try {
+        const data = await apiRequest("/events/mine?upcoming=true");
+        setMyEvents(data.registrations || []);
+      } catch (err) {
+        setEventsError(err.message || "Failed to load your events");
+      }
+    };
     loadMyClubs();
+    loadMyEvents();
   }, [user]);
 
   return (
@@ -33,6 +45,7 @@ export default function DashboardPage() {
         <div className="brand">Student Club Engagement</div>
         <div className="nav-right">
           <Link to="/clubs">Clubs</Link>
+          <Link to="/events">Events</Link>
           {user?.role === "admin" && <Link to="/clubs/new">Create club</Link>}
           <span className="muted" style={{ margin: 0 }}>
             {user?.name} ({roleLabel[user?.role] || user?.role})
@@ -93,6 +106,40 @@ export default function DashboardPage() {
                     <div className="stat">
                       <p className="stat-value" style={{ marginBottom: 4 }}>{m.club?.name}</p>
                       <p className="stat-label" style={{ margin: 0 }}>{m.club?.category}</p>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {user?.role === "student" && (
+          <div className="panel" style={{ marginTop: 20 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
+              <h2 style={{ margin: 0 }}>My upcoming events</h2>
+              <Link to="/events">Browse all events</Link>
+            </div>
+            {eventsError && <div className="error" style={{ marginTop: 12 }}>{eventsError}</div>}
+            {myEvents.length === 0 ? (
+              <p className="muted" style={{ marginTop: 12 }}>
+                You have no upcoming event registrations. <Link to="/events">Browse events</Link>.
+              </p>
+            ) : (
+              <div className="grid" style={{ marginTop: 16 }}>
+                {myEvents.map((r) => (
+                  <Link key={r._id} to={`/events/${r.eventId?._id}`} style={{ textDecoration: "none", color: "inherit" }}>
+                    <div className="stat">
+                      <p className="stat-value" style={{ marginBottom: 4 }}>{r.eventId?.title}</p>
+                      <p className="stat-label" style={{ margin: 0 }}>
+                        {r.eventId?.clubId?.name || "Unknown club"}
+                      </p>
+                      <p className="stat-label" style={{ margin: "4px 0 0" }}>
+                        {r.eventId?.date
+                          ? new Date(r.eventId.date).toLocaleDateString()
+                          : "TBD"}
+                        {r.status ? ` · ${r.status}` : ""}
+                      </p>
                     </div>
                   </Link>
                 ))}
