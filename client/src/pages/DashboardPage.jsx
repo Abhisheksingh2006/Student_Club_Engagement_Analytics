@@ -75,8 +75,8 @@ export default function DashboardPage() {
         <div className="panel">
           <h1 style={{ marginTop: 0 }}>Welcome, {user?.name?.split(" ")[0] || "there"}!</h1>
           <p className="muted">
-            Manage your club memberships and discover new communities. More modules (events, attendance, analytics)
-            are coming next.
+            Manage your club memberships, register for events, track attendance, and discover new
+            communities — your engagement score and recommendations update as you participate.
           </p>
 
           <div className="grid">

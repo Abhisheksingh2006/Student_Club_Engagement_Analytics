@@ -265,4 +265,4 @@ The PRD targets **Vercel (frontend) + Render (backend)**:
 - Public registration creates `student` accounts by default.
 - In non-production environments, the forgot-password response includes the reset token to allow local testing without email setup.
 - All PRD phases (1–8) are implemented: setup/auth, clubs, events, attendance/feedback, analytics, recommendations/at-risk, and testing/deployment/docs.
-- Demo note (local mock API only): logging in with an email starting with `admin` (e.g. `admin@college.edu`) or `manager` (e.g. `manager@college.edu`) gives an admin/manager demo session to view the analytics dashboard; any other email logs in as the student demo user.
+- The first `admin`/`manager` accounts are created with `server/scripts/createAdmin.js` (see Deployment) — public registration never creates staff accounts.
