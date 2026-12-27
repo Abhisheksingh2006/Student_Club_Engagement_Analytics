@@ -3,13 +3,6 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useToast } from "../context/ToastContext.jsx";
 
-/** Quick-fill demo logins (seeded by `npm run demo` in server/). */
-export const DEMO_ACCOUNTS = [
-  { role: "Administrator", email: "admin@college.edu", password: "Demo@1234" },
-  { role: "Club manager", email: "kabir.menon@college.edu", password: "Demo@1234" },
-  { role: "Student", email: "aarav.sharma@college.edu", password: "Demo@1234" },
-];
-
 export default function LoginPage() {
   const { login } = useAuth();
   const toast = useToast();
@@ -38,11 +31,6 @@ export default function LoginPage() {
   const onSubmit = (e) => {
     e.preventDefault();
     submit(form.email, form.password);
-  };
-
-  const fill = (acct) => {
-    setForm({ email: acct.email, password: acct.password });
-    setError("");
   };
 
   return (
@@ -132,20 +120,6 @@ export default function LoginPage() {
               {submitting ? "Signing in…" : "Sign in"}
             </button>
           </form>
-
-          <div className="demo-box">
-            <b>Demo accounts — click to fill</b>
-            {DEMO_ACCOUNTS.map((a) => (
-              <div className="demo-row" key={a.email}>
-                <code>
-                  {a.role}: {a.email}
-                </code>
-                <button type="button" onClick={() => fill(a)} disabled={submitting}>
-                  Use
-                </button>
-              </div>
-            ))}
-          </div>
 
           <p className="auth-alt">
             New here? <Link to="/register">Create a student account</Link>
