@@ -1,9 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { apiRequest } from "../api/client.js";
+import { Avatar, EmptyState, SearchInput, StatCard, TableSkeleton } from "./ui.jsx";
 
 export default function AtRiskPanel() {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
+  const [query, setQuery] = useState("");
 
   useEffect(() => {
     const load = async () => {
@@ -17,72 +19,117 @@ export default function AtRiskPanel() {
     load();
   }, []);
 
-  if (error) return <div className="error">{error}</div>;
-  if (!data) return <p className="muted">Checking student participation...</p>;
+  const rows = useMemo(() => {
+    const list = data?.atRisk || [];
+    const q = query.trim().toLowerCase();
+    if (!q) return list;
+    return list.filter(
+      (r) => r.name?.toLowerCase().includes(q) || r.email?.toLowerCase().includes(q)
+    );
+  }, [data, query]);
 
-  const rows = data.atRisk || [];
+  if (error) return <div className="alert error">{error}</div>;
+  if (!data) return <TableSkeleton rows={4} cols={5} />;
+
   const s = data.summary || {};
+  const all = data.atRisk || [];
+
+  if (all.length === 0) {
+    return (
+      <EmptyState icon="🎉" title="No at-risk students right now">
+        Everyone is above the engagement threshold and has attended something
+        recently. Keep it up!
+      </EmptyState>
+    );
+  }
 
   return (
     <div>
-      <p className="muted" style={{ marginTop: -4 }}>
-        {s.total} of {s.studentsEvaluated} student(s) flagged · engagement below {s.threshold} or no
-        attendance in {s.inactiveDays} days
-      </p>
+      <div className="grid" style={{ marginBottom: 16 }}>
+        <StatCard
+          label="Flagged students"
+          value={s.total ?? all.length}
+          icon="⚠"
+          tone="red"
+          sub={`of ${s.studentsEvaluated ?? "?"} evaluated`}
+        />
+        <StatCard
+          label="Engagement threshold"
+          value={s.threshold ?? 50}
+          suffix="/100"
+          icon="📉"
+          tone="amber"
+          sub="Score below this is flagged"
+        />
+        <StatCard
+          label="Inactivity window"
+          value={s.inactiveDays ?? 30}
+          suffix=" days"
+          icon="⏱"
+          tone="blue"
+          sub="No attendance for this long"
+        />
+      </div>
+
+      {all.length > 3 && (
+        <div style={{ marginBottom: 14, maxWidth: 340 }}>
+          <SearchInput
+            value={query}
+            onChange={setQuery}
+            placeholder="Filter flagged students…"
+          />
+        </div>
+      )}
 
       {rows.length === 0 ? (
-        <p className="muted" style={{ marginTop: 12 }}>
-          No at-risk students right now. 🎉
-        </p>
+        <EmptyState icon="🔍" title="No matches">
+          No flagged student matches “{query}”.
+        </EmptyState>
       ) : (
-        <div style={{ overflowX: "auto", marginTop: 12 }}>
-          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
+        <div className="table-wrap">
+          <table className="table">
             <thead>
-              <tr style={{ textAlign: "left", color: "#6b7280", borderBottom: "1px solid #e5e7eb" }}>
-                <th style={{ padding: "8px 6px" }}>Student</th>
-                <th style={{ padding: "8px 6px" }}>Engagement</th>
-                <th style={{ padding: "8px 6px" }}>Last attendance</th>
-                <th style={{ padding: "8px 6px" }}>Clubs</th>
-                <th style={{ padding: "8px 6px" }}>Why flagged</th>
+              <tr>
+                <th>Student</th>
+                <th>Engagement</th>
+                <th className="hide-mobile">Last attendance</th>
+                <th className="hide-mobile">Clubs</th>
+                <th>Why flagged</th>
               </tr>
             </thead>
             <tbody>
               {rows.map((r) => (
-                <tr key={r.studentId} style={{ borderBottom: "1px solid #f3f4f6" }}>
-                  <td style={{ padding: "8px 6px" }}>
-                    <strong style={{ fontSize: 14 }}>{r.name}</strong>
-                    <div style={{ fontSize: 12, color: "#6b7280" }}>{r.email}</div>
+                <tr key={r.studentId}>
+                  <td>
+                    <div className="flex" style={{ gap: 10 }}>
+                      <Avatar name={r.name} size="sm" />
+                      <div>
+                        <b>{r.name}</b>
+                        <div style={{ fontSize: ".76rem", color: "var(--text-3)" }}>
+                          {r.email}
+                        </div>
+                      </div>
+                    </div>
                   </td>
-                  <td style={{ padding: "8px 6px" }}>
+                  <td>
                     <span
-                      style={{
-                        fontWeight: 700,
-                        color: r.engagementScore < 40 ? "#b91c1c" : "#b45309",
-                      }}
+                      className={`badge ${
+                        r.engagementScore < 40 ? "badge-red" : "badge-amber"
+                      }`}
                     >
                       {r.engagementScore}/100
                     </span>
                   </td>
-                  <td style={{ padding: "8px 6px", color: "#6b7280" }}>
+                  <td className="hide-mobile">
                     {r.lastAttendanceAt
                       ? new Date(r.lastAttendanceAt).toLocaleDateString()
                       : "Never"}
                   </td>
-                  <td style={{ padding: "8px 6px" }}>{r.clubsJoined}</td>
-                  <td style={{ padding: "8px 6px" }}>
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                  <td className="hide-mobile">{r.clubsJoined}</td>
+                  <td>
+                    <div className="tag-list">
                       {r.reasons.map((reason) => (
-                        <span
-                          key={reason}
-                          style={{
-                            fontSize: 12,
-                            padding: "2px 8px",
-                            borderRadius: 999,
-                            background: "#fef2f2",
-                            color: "#991b1b",
-                            border: "1px solid #fecaca",
-                          }}
-                        >
+                        <span className="badge badge-red" key={reason}>
                           {reason}
                         </span>
                       ))}

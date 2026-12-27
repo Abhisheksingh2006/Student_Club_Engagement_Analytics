@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { apiRequest } from "../api/client.js";
+import { CardGridSkeleton, EmptyState, Tabs } from "./ui.jsx";
 
 const formatDate = (d) => {
   if (!d) return "TBD";
@@ -15,22 +16,44 @@ const formatDate = (d) => {
   }
 };
 
-function ScoreBadge({ score }) {
-  if (score === undefined || score === null) return null;
+function MatchRing({ score }) {
+  const pct = Math.round((score ?? 0) * 100);
   return (
     <span
+      title={`Hybrid recommendation score: ${pct}%`}
       style={{
-        fontSize: 11,
-        padding: "2px 8px",
-        borderRadius: 999,
-        background: "#eef2ff",
-        color: "#4338ca",
-        border: "1px solid #c7d2fe",
+        display: "inline-flex",
+        alignItems: "center",
+        gap: 7,
+        fontSize: ".76rem",
+        fontWeight: 700,
+        color: "var(--primary)",
         whiteSpace: "nowrap",
       }}
-      title="Hybrid recommendation score"
     >
-      {Math.round(score * 100)}% match
+      <span
+        style={{
+          width: 34,
+          height: 34,
+          borderRadius: "50%",
+          display: "grid",
+          placeItems: "center",
+          background: `conic-gradient(var(--primary) ${pct}%, var(--surface-3) 0)`,
+          position: "relative",
+          flexShrink: 0,
+        }}
+      >
+        <span
+          style={{
+            position: "absolute",
+            inset: 4,
+            borderRadius: "50%",
+            background: "var(--surface)",
+          }}
+        />
+        <span style={{ position: "relative", fontSize: ".62rem" }}>{pct}%</span>
+      </span>
+      match
     </span>
   );
 }
@@ -40,6 +63,7 @@ export default function RecommendationsPanel() {
   const [events, setEvents] = useState([]);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState("");
+  const [tab, setTab] = useState("clubs");
 
   useEffect(() => {
     const load = async () => {
@@ -59,66 +83,110 @@ export default function RecommendationsPanel() {
     load();
   }, []);
 
-  if (error) return <div className="error">{error}</div>;
-  if (!loaded) return <p className="muted">Finding recommendations for you...</p>;
+  if (error) return <div className="alert error">{error}</div>;
+  if (!loaded) return <CardGridSkeleton count={3} />;
   if (clubs.length === 0 && events.length === 0) {
     return (
-      <p className="muted">
-        No recommendations yet — add some interests to your profile and join a few clubs!
-      </p>
+      <EmptyState icon="✦" title="No recommendations yet">
+        Add a few interests to your profile and join some clubs — your picks will
+        appear here.
+      </EmptyState>
     );
   }
 
+  const activeTab = tab === "clubs" && clubs.length === 0 ? "events" : tab;
+  const list = activeTab === "clubs" ? clubs : events;
+
   return (
     <div>
-      {clubs.length > 0 && (
-        <>
-          <h3 style={{ margin: "0 0 8px", fontSize: 15 }}>Recommended clubs</h3>
-          <div className="grid" style={{ marginTop: 0 }}>
-            {clubs.map((r) => (
-              <Link
-                key={r.club._id}
-                to={`/clubs/${r.club._id}`}
-                style={{ textDecoration: "none", color: "inherit" }}
-              >
-                <div className="stat" style={{ height: "100%" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "start" }}>
-                    <p className="stat-value" style={{ marginBottom: 4 }}>{r.club.name}</p>
-                    <ScoreBadge score={r.scores?.hybrid} />
-                  </div>
-                  <p className="stat-label" style={{ marginBottom: 8 }}>{r.club.category}</p>
-                  <p style={{ margin: 0, fontSize: 13, color: "#4338ca" }}>{r.reason}</p>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </>
-      )}
+      <div className="flex between" style={{ gap: 10, marginBottom: 14 }}>
+        <Tabs
+          ariaLabel="Recommendation type"
+          value={activeTab}
+          onChange={setTab}
+          options={[
+            { value: "clubs", label: "Clubs", count: clubs.length },
+            { value: "events", label: "Events", count: events.length },
+          ]}
+        />
+        <span className="muted hide-mobile" style={{ fontSize: ".8rem" }}>
+          λ = 0.7 · content + collaborative
+        </span>
+      </div>
 
-      {events.length > 0 && (
-        <>
-          <h3 style={{ margin: "20px 0 8px", fontSize: 15 }}>Recommended events</h3>
-          <div className="grid" style={{ marginTop: 0 }}>
-            {events.map((r) => (
-              <Link
-                key={r.event._id}
-                to={`/events/${r.event._id}`}
-                style={{ textDecoration: "none", color: "inherit" }}
-              >
-                <div className="stat" style={{ height: "100%" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "start" }}>
-                    <p className="stat-value" style={{ marginBottom: 4 }}>{r.event.title}</p>
-                    <ScoreBadge score={r.scores?.hybrid} />
+      {list.length === 0 ? (
+        <EmptyState icon="✦" title="Nothing to show here yet">
+          Check the other tab — recommendations appear as data accumulates.
+        </EmptyState>
+      ) : (
+        <div className="grid-cards">
+          {list.map((r) =>
+            activeTab === "clubs" ? (
+              <Link key={r.club._id} to={`/clubs/${r.club._id}`} className="card-link">
+                <div className="stat">
+                  <div className="flex between" style={{ gap: 8, alignItems: "start" }}>
+                    <div className="flex" style={{ gap: 10, minWidth: 0 }}>
+                      <span className="avatar" aria-hidden>
+                        {r.club.name?.[0]?.toUpperCase()}
+                      </span>
+                      <div style={{ minWidth: 0 }}>
+                        <p className="stat-value" style={{ fontSize: "1rem" }}>
+                          {r.club.name}
+                        </p>
+                        <p className="stat-label" style={{ margin: 0 }}>
+                          {r.club.category}
+                        </p>
+                      </div>
+                    </div>
                   </div>
-                  <p className="stat-label" style={{ marginBottom: 8 }}>
-                    {r.clubName} · {formatDate(r.event.date)}
+                  <p
+                    style={{
+                      margin: "12px 0 10px",
+                      fontSize: ".84rem",
+                      color: "var(--primary)",
+                      fontWeight: 600,
+                    }}
+                  >
+                    “{r.reason}”
                   </p>
-                  <p style={{ margin: 0, fontSize: 13, color: "#4338ca" }}>{r.reason}</p>
+                  <div className="flex between" style={{ marginTop: "auto", gap: 8 }}>
+                    <MatchRing score={r.scores?.hybrid} />
+                    <span className="btn btn-secondary btn-sm">View →</span>
+                  </div>
                 </div>
               </Link>
-            ))}
-          </div>
-        </>
+            ) : (
+              <Link key={r.event._id} to={`/events/${r.event._id}`} className="card-link">
+                <div className="stat">
+                  <div className="flex between" style={{ gap: 8, alignItems: "start" }}>
+                    <div style={{ minWidth: 0 }}>
+                      <p className="stat-value" style={{ fontSize: "1rem" }}>
+                        {r.event.title}
+                      </p>
+                      <p className="stat-label" style={{ margin: 0 }}>
+                        {r.clubName} · {formatDate(r.event.date)}
+                      </p>
+                    </div>
+                  </div>
+                  <p
+                    style={{
+                      margin: "12px 0 10px",
+                      fontSize: ".84rem",
+                      color: "var(--primary)",
+                      fontWeight: 600,
+                    }}
+                  >
+                    “{r.reason}”
+                  </p>
+                  <div className="flex between" style={{ marginTop: "auto", gap: 8 }}>
+                    <MatchRing score={r.scores?.hybrid} />
+                    <span className="btn btn-secondary btn-sm">View →</span>
+                  </div>
+                </div>
+              </Link>
+            )
+          )}
+        </div>
       )}
     </div>
   );

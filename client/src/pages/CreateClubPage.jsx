@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { apiRequest } from "../api/client.js";
+import { useToast } from "../context/ToastContext.jsx";
+import { Breadcrumb, PageHeader, Spinner } from "../components/ui.jsx";
 
 export default function CreateClubPage() {
   const navigate = useNavigate();
+  const toast = useToast();
   const [managers, setManagers] = useState([]);
   const [form, setForm] = useState({
     name: "",
@@ -46,62 +49,111 @@ export default function CreateClubPage() {
         method: "POST",
         body: JSON.stringify(payload),
       });
+      toast.success(`Club “${data.club.name}" created ✓`);
       navigate(`/clubs/${data.club._id}`);
     } catch (err) {
       setError(err.message || "Failed to create club");
+      toast.error(err.message || "Failed to create club");
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <div>
-      <header className="nav">
-        <div className="brand">Student Club Engagement</div>
-        <div className="nav-right">
-          <Link to="/clubs">All clubs</Link>
-          <Link to="/dashboard">Dashboard</Link>
-        </div>
-      </header>
+    <>
+      <Breadcrumb
+        items={[
+          { label: "Dashboard", to: "/dashboard" },
+          { label: "Clubs", to: "/clubs" },
+          { label: "Create club" },
+        ]}
+      />
+      <PageHeader title="Create a club" subtitle="Admins can create clubs and assign a manager." />
 
-      <main className="dashboard">
-        <div className="panel" style={{ maxWidth: 720 }}>
-          <h1 style={{ marginTop: 0 }}>Create a club</h1>
-          <p className="muted">Admins can create clubs and assign a club manager.</p>
-          {error && <div className="error">{error}</div>}
-          <form onSubmit={onSubmit}>
+      <div className="panel" style={{ maxWidth: 720 }}>
+        {error && <div className="alert error">{error}</div>}
+
+        <form onSubmit={onSubmit}>
+          <div className="form-row">
             <div className="field">
               <label htmlFor="name">Club name</label>
-              <input id="name" name="name" value={form.name} onChange={onChange} required />
-            </div>
-            <div className="field">
-              <label htmlFor="description">Description</label>
-              <input id="description" name="description" value={form.description} onChange={onChange} required />
+              <input
+                id="name"
+                name="name"
+                className="input"
+                value={form.name}
+                onChange={onChange}
+                placeholder="e.g. Robotics Society"
+                required
+              />
             </div>
             <div className="field">
               <label htmlFor="category">Category</label>
-              <input id="category" name="category" value={form.category} onChange={onChange} placeholder="e.g. Technology, Arts, Sports" required />
+              <input
+                id="category"
+                name="category"
+                className="input"
+                value={form.category}
+                onChange={onChange}
+                placeholder="e.g. Technical, Arts, Sports"
+                required
+              />
             </div>
-            <div className="field">
-              <label htmlFor="tags">Tags / interests (comma separated)</label>
-              <input id="tags" name="tags" value={form.tags} onChange={onChange} placeholder="AI, Coding, Robotics" />
+          </div>
+
+          <div className="field">
+            <label htmlFor="description">Description</label>
+            <textarea
+              id="description"
+              name="description"
+              className="input"
+              value={form.description}
+              onChange={onChange}
+              placeholder="What is this club about?"
+              required
+            />
+          </div>
+
+          <div className="field">
+            <label htmlFor="tags">Tags / interests (comma separated)</label>
+            <input
+              id="tags"
+              name="tags"
+              className="input"
+              value={form.tags}
+              onChange={onChange}
+              placeholder="AI, Coding, Robotics"
+            />
+            <div className="hint">
+              Tags power the recommendation engine — pick interests students would search for.
             </div>
-            <div className="field">
-              <label htmlFor="logo">Logo URL (optional)</label>
-              <input id="logo" name="logo" value={form.logo} onChange={onChange} />
-            </div>
-            <div className="field">
-              <label htmlFor="managerId">Assign manager</label>
-              {loadingManagers ? (
-                <p className="muted">Loading managers...</p>
-              ) : (
+          </div>
+
+          <div className="field">
+            <label htmlFor="logo">Logo URL (optional)</label>
+            <input
+              id="logo"
+              name="logo"
+              className="input"
+              value={form.logo}
+              onChange={onChange}
+              placeholder="https://…"
+            />
+          </div>
+
+          <div className="field">
+            <label htmlFor="managerId">Assign manager</label>
+            {loadingManagers ? (
+              <Spinner label="Loading managers…" />
+            ) : (
+              <>
                 <select
                   id="managerId"
                   name="managerId"
+                  className="input"
                   value={form.managerId}
                   onChange={onChange}
                   required
-                  style={{ width: "100%", padding: "10px 12px", border: "1px solid #d1d5db", borderRadius: 8 }}
                 >
                   <option value="">Select a manager</option>
                   {managers.map((m) => (
@@ -110,19 +162,31 @@ export default function CreateClubPage() {
                     </option>
                   ))}
                 </select>
-              )}
-              {!loadingManagers && managers.length === 0 && (
-                <p className="muted" style={{ marginTop: 8, fontSize: 13 }}>
-                  No users with the manager role found. An admin can promote a user to manager via the users API.
-                </p>
-              )}
-            </div>
-            <button className="btn" type="submit" disabled={submitting || loadingManagers} style={{ width: "auto" }}>
-              {submitting ? "Creating..." : "Create club"}
+                {managers.length === 0 && (
+                  <div className="hint">
+                    No manager accounts yet — promote a user via the users API first.
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+
+          <div className="flex" style={{ gap: 10 }}>
+            <button
+              className="btn btn-sm"
+              type="submit"
+              disabled={submitting || loadingManagers}
+              style={{ padding: "11px 22px" }}
+            >
+              {submitting && <span className="spinner" />}
+              {submitting ? "Creating…" : "Create club"}
             </button>
-          </form>
-        </div>
-      </main>
-    </div>
+            <Link to="/clubs" className="btn btn-secondary btn-sm" style={{ padding: "11px 18px" }}>
+              Cancel
+            </Link>
+          </div>
+        </form>
+      </div>
+    </>
   );
 }

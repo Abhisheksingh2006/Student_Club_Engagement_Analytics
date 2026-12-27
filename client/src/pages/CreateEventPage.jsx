@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { apiRequest } from "../api/client.js";
+import { useToast } from "../context/ToastContext.jsx";
+import { Breadcrumb, PageHeader, Spinner } from "../components/ui.jsx";
 
 export default function CreateEventPage() {
   const navigate = useNavigate();
+  const toast = useToast();
   const [clubs, setClubs] = useState([]);
   const [form, setForm] = useState({
     title: "",
@@ -51,109 +54,189 @@ export default function CreateEventPage() {
         method: "POST",
         body: JSON.stringify(payload),
       });
+      toast.success(`Event “${data.event.title}" created ✓`);
       navigate(`/events/${data.event._id}`);
     } catch (err) {
       setError(err.message || "Failed to create event");
+      toast.error(err.message || "Failed to create event");
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <div>
-      <header className="nav">
-        <div className="brand">Student Club Engagement</div>
-        <div className="nav-right">
-          <Link to="/events">All events</Link>
-          <Link to="/dashboard">Dashboard</Link>
-        </div>
-      </header>
+    <>
+      <Breadcrumb
+        items={[
+          { label: "Dashboard", to: "/dashboard" },
+          { label: "Events", to: "/events" },
+          { label: "Create event" },
+        ]}
+      />
+      <PageHeader
+        title="Create an event"
+        subtitle="Managers create events for their own clubs; admins for any club."
+      />
 
-      <main className="dashboard">
-        <div className="panel" style={{ maxWidth: 720 }}>
-          <h1 style={{ marginTop: 0 }}>Create an event</h1>
-          <p className="muted">Managers can create events for their own clubs; admins can create for any club.</p>
-          {error && <div className="error">{error}</div>}
-          <form onSubmit={onSubmit}>
-            <div className="field">
-              <label htmlFor="title">Event title</label>
-              <input id="title" name="title" value={form.title} onChange={onChange} required />
-            </div>
-            <div className="field">
-              <label htmlFor="description">Description</label>
-              <input id="description" name="description" value={form.description} onChange={onChange} required />
-            </div>
-            <div className="field">
-              <label htmlFor="clubId">Club</label>
-              {loadingClubs ? (
-                <p className="muted">Loading clubs...</p>
-              ) : (
-                <select
-                  id="clubId"
-                  name="clubId"
-                  value={form.clubId}
-                  onChange={onChange}
-                  required
-                  style={{ width: "100%", padding: "10px 12px", border: "1px solid #d1d5db", borderRadius: 8 }}
-                >
-                  <option value="">Select a club</option>
-                  {clubs.map((c) => (
-                    <option key={c._id} value={c._id}>{c.name}</option>
-                  ))}
-                </select>
-              )}
-            </div>
+      <div className="panel" style={{ maxWidth: 760 }}>
+        {error && <div className="alert error">{error}</div>}
+
+        <form onSubmit={onSubmit}>
+          <div className="field">
+            <label htmlFor="title">Event title</label>
+            <input
+              id="title"
+              name="title"
+              className="input"
+              value={form.title}
+              onChange={onChange}
+              placeholder="e.g. Intro to Machine Learning Workshop"
+              required
+            />
+          </div>
+
+          <div className="field">
+            <label htmlFor="description">Description</label>
+            <textarea
+              id="description"
+              name="description"
+              className="input"
+              value={form.description}
+              onChange={onChange}
+              placeholder="What should students expect?"
+              required
+            />
+          </div>
+
+          <div className="field">
+            <label htmlFor="clubId">Club</label>
+            {loadingClubs ? (
+              <Spinner label="Loading clubs…" />
+            ) : (
+              <select
+                id="clubId"
+                name="clubId"
+                className="input"
+                value={form.clubId}
+                onChange={onChange}
+                required
+              >
+                <option value="">Select a club</option>
+                {clubs.map((c) => (
+                  <option key={c._id} value={c._id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            )}
+          </div>
+
+          <div className="form-row">
             <div className="field">
               <label htmlFor="date">Date</label>
-              <input id="date" name="date" type="date" value={form.date} onChange={onChange} required />
-            </div>
-            <div style={{ display: "flex", gap: 12 }}>
-              <div className="field" style={{ flex: 1 }}>
-                <label htmlFor="startTime">Start time</label>
-                <input id="startTime" name="startTime" type="time" value={form.startTime} onChange={onChange} />
-              </div>
-              <div className="field" style={{ flex: 1 }}>
-                <label htmlFor="endTime">End time</label>
-                <input id="endTime" name="endTime" type="time" value={form.endTime} onChange={onChange} />
-              </div>
+              <input
+                id="date"
+                name="date"
+                type="date"
+                className="input"
+                value={form.date}
+                onChange={onChange}
+                required
+              />
             </div>
             <div className="field">
+              <label htmlFor="startTime">Start time</label>
+              <input
+                id="startTime"
+                name="startTime"
+                type="time"
+                className="input"
+                value={form.startTime}
+                onChange={onChange}
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="endTime">End time</label>
+              <input
+                id="endTime"
+                name="endTime"
+                type="time"
+                className="input"
+                value={form.endTime}
+                onChange={onChange}
+              />
+            </div>
+          </div>
+
+          <div className="form-row">
+            <div className="field">
               <label htmlFor="venue">Venue</label>
-              <input id="venue" name="venue" value={form.venue} onChange={onChange} placeholder="e.g. Auditorium" />
+              <input
+                id="venue"
+                name="venue"
+                className="input"
+                value={form.venue}
+                onChange={onChange}
+                placeholder="e.g. Main Auditorium"
+              />
             </div>
             <div className="field">
               <label htmlFor="category">Category</label>
-              <input id="category" name="category" value={form.category} onChange={onChange} placeholder="e.g. Workshop, Seminar" />
+              <input
+                id="category"
+                name="category"
+                className="input"
+                value={form.category}
+                onChange={onChange}
+                placeholder="e.g. Workshop, Seminar"
+              />
             </div>
-            <div style={{ display: "flex", gap: 12 }}>
-              <div className="field" style={{ flex: 1 }}>
-                <label htmlFor="registrationDeadline">Registration deadline</label>
-                <input
-                  id="registrationDeadline"
-                  name="registrationDeadline"
-                  type="date"
-                  value={form.registrationDeadline}
-                  onChange={onChange}
-                />
-              </div>
-              <div className="field" style={{ flex: 1 }}>
-                <label htmlFor="capacity">Max participants (0 = unlimited)</label>
-                <input
-                  id="capacity"
-                  name="capacity"
-                  type="number"
-                  min="0"
-                  value={form.capacity}
-                  onChange={onChange}
-                />
-              </div>
+          </div>
+
+          <div className="form-row">
+            <div className="field">
+              <label htmlFor="registrationDeadline">Registration deadline</label>
+              <input
+                id="registrationDeadline"
+                name="registrationDeadline"
+                type="date"
+                className="input"
+                value={form.registrationDeadline}
+                onChange={onChange}
+              />
             </div>
-            <button className="btn" type="submit" disabled={submitting || loadingClubs} style={{ width: "auto" }}>
-              {submitting ? "Creating..." : "Create event"}
+            <div className="field">
+              <label htmlFor="capacity">Max participants</label>
+              <input
+                id="capacity"
+                name="capacity"
+                type="number"
+                min="0"
+                className="input"
+                value={form.capacity}
+                onChange={onChange}
+                placeholder="0 = unlimited"
+              />
+              <div className="hint">0 means unlimited capacity.</div>
+            </div>
+          </div>
+
+          <div className="flex" style={{ gap: 10 }}>
+            <button
+              className="btn btn-sm"
+              type="submit"
+              disabled={submitting || loadingClubs}
+              style={{ padding: "11px 22px" }}
+            >
+              {submitting && <span className="spinner" />}
+              {submitting ? "Creating…" : "Create event"}
             </button>
-          </form>
-        </div>
-      </main>
-    </div>
+            <Link to="/events" className="btn btn-secondary btn-sm" style={{ padding: "11px 18px" }}>
+              Cancel
+            </Link>
+          </div>
+        </form>
+      </div>
+    </>
   );
 }
